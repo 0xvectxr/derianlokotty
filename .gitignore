@@ -1,0 +1,25 @@
+# Rust build artifacts
+/target/
+
+# Installer & release outputs (keep installer/*.iss and scripts/*.ps1!)
+/dist/
+*.exe
+*.zip
+*.msi
+
+# Optional local sideloaded binaries
+conpty.dll
+OpenConsole.exe
+
+# Logs & temporary files
+*.log
+*.tmp
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor directories
+.vscode/
+.idea/
