@@ -1,7 +1,8 @@
 # derianlokotty
 
 A light, GPU-accelerated terminal emulator written in Rust using [GPUI](https://gpui.rs) and `alacritty_terminal` (including its native PTY backend), inspired by [kitty](https://github.com/kovidgoyal/kitty) and [WezTerm](https://wezterm.org/).
-
+## Preview
+![screenshot](https://github.com/0xvectxr/derianlokotty/blob/main/assets/preview.png?raw=true)
 ## Features
 
 - **GPUI GPU rendering** (Direct3D 11 on Windows, Metal on macOS, Vulkan/wgpu on Linux)
