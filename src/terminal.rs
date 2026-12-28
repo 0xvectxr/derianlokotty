@@ -11,9 +11,15 @@ use alacritty_terminal::grid::{Dimensions, Scroll};
 use alacritty_terminal::index::{Column, Line, Point, Side};
 use alacritty_terminal::selection::{Selection, SelectionType};
 use alacritty_terminal::term::{Config as TermConfig, Term, TermMode};
+#[cfg(unix)]
+const PTY_READ_WRITE_TOKEN: usize = 0;
+#[cfg(unix)]
+const PTY_CHILD_EVENT_TOKEN: usize = 1;
 use alacritty_terminal::tty::{
     self, ChildEvent, EventedPty, EventedReadWrite, Options as PtyOptions, Shell,
 };
+#[cfg(windows)]
+use alacritty_terminal::tty::{PTY_CHILD_EVENT_TOKEN, PTY_READ_WRITE_TOKEN};
 use alacritty_terminal::vte::ansi::{Color, Handler as _, NamedColor, Processor, Rgb as TermRgb};
 use parking_lot::Mutex;
 use polling::{Event as PollEvent, Events, PollMode, Poller};
@@ -279,7 +285,7 @@ impl TerminalBackend {
                     let mut read_error = false;
                     for event in events.iter() {
                         match event.key {
-                            tty::PTY_CHILD_EVENT_TOKEN => {
+                            PTY_CHILD_EVENT_TOKEN => {
                                 if let Some(ChildEvent::Exited(_)) = pty.next_child_event() {
                                     // Drain remaining output before marking exited.
                                     let _ = read_pty_into_term(
@@ -300,7 +306,7 @@ impl TerminalBackend {
                                     break 'event_loop;
                                 }
                             }
-                            tty::PTY_READ_WRITE_TOKEN => {
+                            PTY_READ_WRITE_TOKEN => {
                                 if event.is_interrupt() {
                                     continue;
                                 }
@@ -523,7 +529,11 @@ impl TerminalBackend {
     pub fn scroll_info(&self) -> (usize, usize, usize) {
         let term = self.term.lock();
         let grid = term.grid();
-        (grid.history_size(), grid.display_offset(), grid.screen_lines())
+        (
+            grid.history_size(),
+            grid.display_offset(),
+            grid.screen_lines(),
+        )
     }
 }
 
@@ -664,8 +674,14 @@ fn build_pty_options(config: &Config) -> PtyOptions {
 }
 
 pub fn apply_colors_to_term<T: EventListener>(term: &mut Term<T>, scheme: &ColorScheme) {
-    term.set_color(NamedColor::Foreground as usize, to_term_rgb(scheme.foreground));
-    term.set_color(NamedColor::Background as usize, to_term_rgb(scheme.background));
+    term.set_color(
+        NamedColor::Foreground as usize,
+        to_term_rgb(scheme.foreground),
+    );
+    term.set_color(
+        NamedColor::Background as usize,
+        to_term_rgb(scheme.background),
+    );
     term.set_color(NamedColor::Cursor as usize, to_term_rgb(scheme.cursor));
     for (i, c) in scheme.ansi.iter().enumerate() {
         term.set_color(i, to_term_rgb(*c));

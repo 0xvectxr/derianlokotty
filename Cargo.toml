@@ -16,7 +16,7 @@ path = "src/bin/lokote.rs"
 gpui = "0.3.0"
 gpui_platform = { version = "0.3.0", features = ["font-kit", "wayland", "x11"] }
 async-channel = "2"
-alacritty_terminal = "0.26"
+alacritty_terminal = "=0.26.0"
 polling = "3"
 parking_lot = "0.12"
 memchr = "2"
